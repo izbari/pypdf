@@ -97,6 +97,9 @@ def _parse_encoding(
             encoding = dict(
                 zip(range(256), charset_encoding[cast(str, ft["/BaseFont"])], strict=True)
             )
+        elif has_no_encoding and ft.get("/Subtype") == "/TrueType":
+            # Preserve the original byte values when no TrueType encoding is available.
+            return {code: chr(code) for code in range(256)}
         else:
             # Set StandardEncoding as fallback option.
             encoding = dict(

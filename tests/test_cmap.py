@@ -450,6 +450,16 @@ def test_get_encoding__builtin_encoding_of_symbolic_core_font(base_font, expecte
         assert encoding[code] == character
 
 
+def test_extract_text__truetype_without_encoding():
+    reader = PdfReader(_page_with_helvetica(b"BT /F1 12 Tf (d\xe9cembre, cr\xe8me, l'eau) Tj ET"))
+    page = reader.pages[0]
+    font = page["/Resources"]["/Font"]["/F1"]
+    font[NameObject("/Subtype")] = NameObject("/TrueType")
+    font[NameObject("/BaseFont")] = NameObject("/ABCDEF+ArialMT")
+
+    assert page.extract_text() == "décembre, crème, l'eau"
+
+
 def test_extract_text__symbolic_core_fonts():
     writer = PdfWriter()
     page = writer.add_blank_page(width=200, height=200)
